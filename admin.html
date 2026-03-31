@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CUTS — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0a0806; --surf:#111009; --surf2:#181510; --surf3:#201d14;
+      --border:rgba(184,146,74,0.13); --border2:rgba(184,146,74,0.22);
+      --text:#ede8de; --muted:#6b6258; --muted2:#3d3830;
+      --gold:#b8924a; --gold2:#d4af6e; --goldT:rgba(184,146,74,0.1); --goldT2:rgba(184,146,74,0.05);
+      --green:#4a9e6b; --greenT:rgba(74,158,107,0.1);
+      --orange:#c8832a; --orangeT:rgba(200,131,42,0.1);
+      --red:#b84040; --redT:rgba(184,64,64,0.1);
+      --font-d:'Cormorant Garamond',Georgia,serif;
+      --font-u:'Josefin Sans',sans-serif;
+      --ease:cubic-bezier(0.4,0,0.2,1);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:var(--font-u);background:var(--bg);color:var(--text);min-height:100vh;}
+    a{text-decoration:none;color:inherit;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes pulseG{0%,100%{box-shadow:0 0 0 0 rgba(74,158,107,.5)}50%{box-shadow:0 0 0 6px rgba(74,158,107,0)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+    /* ══════════════════════════════════════
+       LOGIN SCREEN
+    ══════════════════════════════════════ */
+    #loginScreen{
+      position:fixed;inset:0;background:var(--bg);z-index:1000;
+      display:flex;align-items:center;justify-content:center;
+      padding:1rem;
+    }
+    #loginScreen.hidden{display:none;}
+
+    .login-wrap{
+      width:100%;max-width:420px;
+      animation:fadeUp .6s var(--ease) both;
+    }
+    .login-logo{
+      font-family:var(--font-d);font-size:3.5rem;font-weight:700;
+      color:var(--gold2);letter-spacing:.25em;text-align:center;
+      margin-bottom:.4rem;
+    }
+    .login-tagline{
+      font-size:.62rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;
+      color:var(--muted);text-align:center;margin-bottom:3rem;
+    }
+    .login-box{
+      background:var(--surf);border:1px solid var(--border2);
+      padding:2.5rem;
+    }
+    .login-title{
+      font-family:var(--font-d);font-size:1.6rem;font-weight:600;
+      margin-bottom:.3rem;
+    }
+    .login-sub{font-size:.65rem;color:var(--muted);letter-spacing:.1em;margin-bottom:2rem;}
+
+    .lg{margin-bottom:1.2rem;}
+    .lg label{display:block;font-size:.58rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.45rem;}
+    .lg input{
+      width:100%;padding:.85rem 1rem;
+      background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+      color:var(--text);font-family:var(--font-u);font-size:.88rem;
+      outline:none;transition:border-color .2s;
+    }
+    .lg input:focus{border-color:var(--gold);}
+    .lg input::placeholder{color:var(--muted2);}
+
+    .login-btn{
+      width:100%;padding:1rem;background:var(--gold);color:var(--bg);
+      border:none;font-family:var(--font-u);font-size:.68rem;font-weight:700;
+      letter-spacing:.22em;text-transform:uppercase;cursor:pointer;
+      transition:background .2s;margin-top:.5rem;
+    }
+    .login-btn:hover{background:var(--gold2);}
+
+    .login-error{
+      margin-top:1rem;padding:.75rem 1rem;
+      background:var(--redT);border:1px solid rgba(184,64,64,.2);
+      color:var(--red);font-size:.7rem;letter-spacing:.08em;
+      display:none;text-align:center;
+    }
+    .login-error.show{display:block;}
+
+    /* ══════════════════════════════════════
+       LAYOUT
+    ══════════════════════════════════════ */
+    #appScreen{display:none;}
+    #appScreen.show{display:flex;min-height:100vh;}
+
+    /* SIDEBAR */
+    .sidebar{
+      width:230px;flex-shrink:0;background:var(--surf);
+      border-right:1px solid var(--border);
+      display:flex;flex-direction:column;
+      position:fixed;top:0;left:0;height:100vh;z-index:100;
+    }
+    .sb-head{padding:1.6rem 1.5rem 1.2rem;border-bottom:1px solid var(--border);}
+    .sb-logo{font-family:var(--font-d);font-size:1.8rem;font-weight:700;color:var(--gold2);letter-spacing:.2em;}
+    .sb-tag{font-size:.55rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-top:.15rem;}
+    .sb-user{
+      margin-top:.8rem;padding:.6rem .75rem;
+      background:var(--goldT2);border:1px solid var(--border);
+      display:flex;align-items:center;gap:.6rem;
+    }
+    .sb-user-av{
+      width:28px;height:28px;border-radius:2px;background:var(--goldT);
+      color:var(--gold2);font-family:var(--font-d);font-size:.9rem;font-weight:700;font-style:italic;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .sb-user-name{font-size:.65rem;font-weight:700;letter-spacing:.08em;color:var(--gold2);}
+    .sb-user-role{font-size:.55rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+
+    .sb-nav{flex:1;padding:1rem .75rem;display:flex;flex-direction:column;gap:.15rem;}
+    .sb-item{
+      display:flex;align-items:center;gap:.75rem;
+      padding:.6rem .85rem;border:none;background:none;width:100%;border-radius:2px;
+      font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+      color:var(--muted);transition:all .2s;cursor:pointer;text-decoration:none;
+    }
+    .sb-item:hover{background:var(--surf2);color:var(--text);}
+    .sb-item.active{background:var(--goldT);color:var(--gold2);border-left:2px solid var(--gold);margin-left:-.85rem;padding-left:calc(.85rem - 2px);}
+    .sb-badge{
+      margin-left:auto;background:var(--orange);color:var(--bg);
+      font-size:.58rem;font-weight:800;min-width:18px;height:18px;
+      border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 .3rem;
+    }
+
+    .sb-foot{padding:.85rem 1rem 1.2rem;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:.5rem;}
+    .live-row{display:flex;align-items:center;gap:.5rem;}
+    .live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulseG 2.5s infinite;}
+    .live-txt{font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);}
+    .sync-txt{font-size:.56rem;color:var(--muted2);letter-spacing:.06em;}
+    .logout-btn{
+      padding:.5rem .75rem;border:1px solid var(--border);background:none;
+      color:var(--muted);font-family:var(--font-u);font-size:.6rem;font-weight:700;
+      letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+      transition:all .2s;text-align:left;
+    }
+    .logout-btn:hover{border-color:var(--red);color:var(--red);}
+
+    /* MAIN */
+    .main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+    /* TOPBAR */
+    .topbar{
+      background:var(--surf);border-bottom:1px solid var(--border);
+      padding:0 2rem;height:64px;
+      display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:50;
+    }
+    .topbar h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;letter-spacing:.02em;}
+    .topbar p{font-size:.58rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:.1rem;}
+    .topbar-right{display:flex;gap:.5rem;}
+
+    .btn{
+      display:inline-flex;align-items:center;gap:.4rem;
+      padding:.45rem .95rem;border:1px solid;border-radius:2px;
+      font-family:var(--font-u);font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+      cursor:pointer;transition:all .2s;text-decoration:none;
+    }
+    .btn-ghost{background:transparent;border-color:var(--border2);color:var(--muted);}
+    .btn-ghost:hover{color:var(--text);border-color:rgba(255,255,255,.2);}
+    .btn-danger{background:var(--redT);border-color:rgba(184,64,64,.2);color:var(--red);}
+    .btn-danger:hover{background:var(--red);color:#fff;}
+
+    /* CONTENT */
+    .content{padding:1.75rem 2rem 3rem;flex:1;}
+
+    /* ══ REVENUE BANNER ══ */
+    .revenue-banner{
+      background:linear-gradient(135deg,var(--surf2),var(--surf3));
+      border:1px solid var(--border2);
+      padding:1.5rem 2rem;margin-bottom:1.5rem;
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+      position:relative;overflow:hidden;
+    }
+    .revenue-banner::before{
+      content:'';position:absolute;right:-20px;top:-20px;
+      width:100px;height:100px;border-radius:50%;
+      background:var(--gold);opacity:.04;
+    }
+    .rev-left{}
+    .rev-label{font-size:.58rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem;}
+    .rev-amount{font-family:var(--font-d);font-size:2.8rem;font-weight:700;color:var(--gold2);line-height:1;}
+    .rev-sub{font-size:.62rem;color:var(--muted);margin-top:.2rem;letter-spacing:.08em;}
+    .rev-right{display:flex;gap:2rem;}
+    .rev-item{text-align:center;}
+    .rev-item-val{font-family:var(--font-d);font-size:1.4rem;font-weight:600;color:var(--text);}
+    .rev-item-key{font-size:.58rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:.1rem;}
+    .rev-sep{width:1px;background:var(--border);}
+
+    /* STATS */
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-bottom:1.5rem;background:var(--border);border:1px solid var(--border);}
+    .stat-card{background:var(--surf);padding:1.3rem 1.5rem;position:relative;overflow:hidden;transition:background .2s;}
+    .stat-card:hover{background:var(--surf2);}
+    .stat-card::before{content:'';position:absolute;top:0;left:0;width:2px;height:100%;}
+    .stat-card.gold::before{background:var(--gold);}
+    .stat-card.orange::before{background:var(--orange);}
+    .stat-card.green::before{background:var(--green);}
+    .stat-card.red::before{background:var(--red);}
+    .stat-lbl{font-size:.57rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;}
+    .stat-num{font-family:var(--font-d);font-size:2.6rem;font-weight:700;line-height:1;}
+    .stat-num.gold{color:var(--gold2);} .stat-num.orange{color:var(--orange);} .stat-num.green{color:var(--green);} .stat-num.red{color:var(--red);}
+    .stat-sub{font-size:.58rem;color:var(--muted2);margin-top:.25rem;letter-spacing:.08em;}
+
+    /* TOOLBAR */
+    .toolbar{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem;}
+    .search-wrap{flex:1;min-width:180px;position:relative;}
+    .search-input{
+      width:100%;padding:.6rem .85rem .6rem 2.1rem;
+      background:var(--surf);border:1px solid var(--border);
+      color:var(--text);font-family:var(--font-u);font-size:.8rem;
+      outline:none;transition:border-color .2s;
+    }
+    .search-input:focus{border-color:var(--gold);}
+    .search-input::placeholder{color:var(--muted2);}
+    .search-ico{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);color:var(--muted2);font-size:.8rem;}
+    .filter-row{display:flex;gap:.3rem;}
+    .filter-btn{
+      padding:.45rem .85rem;border:1px solid var(--border);background:var(--surf);
+      color:var(--muted);font-family:var(--font-u);font-size:.6rem;font-weight:700;
+      letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s;white-space:nowrap;
+    }
+    .filter-btn:hover{color:var(--text);border-color:var(--border2);}
+    .filter-btn.active{background:var(--surf2);color:var(--text);border-color:rgba(255,255,255,.15);}
+    .filter-btn.active.orange{background:var(--orangeT);color:var(--orange);border-color:rgba(200,131,42,.3);}
+    .filter-btn.active.green{background:var(--greenT);color:var(--green);border-color:rgba(74,158,107,.3);}
+    .filter-btn.active.red-f{background:var(--redT);color:var(--red);border-color:rgba(184,64,64,.25);}
+
+    /* TABLE */
+    .table-wrap{background:var(--surf);border:1px solid var(--border);overflow:hidden;}
+    table{width:100%;border-collapse:collapse;}
+    thead{border-bottom:1px solid var(--border);}
+    thead th{padding:.8rem 1rem;text-align:left;font-size:.56rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2);}
+    tbody tr{border-bottom:1px solid rgba(184,146,74,.05);transition:background .12s;cursor:pointer;}
+    tbody tr:last-child{border-bottom:none;}
+    tbody tr:hover{background:rgba(184,146,74,.03);}
+    tbody td{padding:.9rem 1rem;vertical-align:middle;}
+
+    .client-row{display:flex;align-items:center;gap:.7rem;}
+    .av{width:34px;height:34px;background:var(--goldT);color:var(--gold2);font-family:var(--font-d);font-size:1rem;font-weight:600;font-style:italic;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .cn{font-weight:600;font-size:.85rem;}
+    .cp{font-size:.7rem;color:var(--muted);font-family:monospace;margin-top:.05rem;}
+
+    .barber-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .6rem;border:1px solid var(--border2);font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);background:var(--goldT2);}
+    .svc-chip{display:inline-block;padding:.22rem .6rem;border:1px solid var(--border);background:var(--surf2);font-size:.62rem;font-weight:600;letter-spacing:.06em;color:var(--text);}
+    .price-chip{font-family:var(--font-d);font-size:1rem;font-weight:600;color:var(--green);}
+
+    .appt-date{font-size:.84rem;font-weight:600;}
+    .appt-time{font-family:monospace;font-size:.7rem;color:var(--gold);margin-top:.05rem;}
+    .booked-cell{font-family:monospace;font-size:.66rem;color:var(--muted);line-height:1.6;}
+    .booked-t{color:var(--muted2);}
+
+    /* STATUS */
+    .st-pill{
+      display:inline-flex;align-items:center;gap:.38rem;
+      padding:.28rem .75rem;border:1px solid;
+      font-family:var(--font-u);font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+      cursor:pointer;white-space:nowrap;transition:filter .15s;
+    }
+    .st-pill .sdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+    .st-pill:hover{filter:brightness(1.15);}
+    .st-pill.kutilmoqda{background:var(--orangeT);color:var(--orange);border-color:rgba(200,131,42,.25);}
+    .st-pill.kutilmoqda .sdot{background:var(--orange);}
+    .st-pill.qabul{background:var(--greenT);color:var(--green);border-color:rgba(74,158,107,.25);}
+    .st-pill.qabul .sdot{background:var(--green);}
+    .st-pill.bekor{background:var(--redT);color:var(--red);border-color:rgba(184,64,64,.2);}
+    .st-pill.bekor .sdot{background:var(--red);}
+
+    .del-btn{
+      width:28px;height:28px;border:1px solid var(--border);background:none;
+      color:var(--muted2);cursor:pointer;font-size:.75rem;
+      display:flex;align-items:center;justify-content:center;transition:all .15s;
+    }
+    .del-btn:hover{border-color:var(--red);color:var(--red);background:var(--redT);}
+
+    /* CTX MENU */
+    .ctx{
+      position:fixed;background:var(--surf2);border:1px solid var(--border2);
+      padding:.35rem;z-index:999;box-shadow:0 20px 50px rgba(0,0,0,.6);
+      min-width:185px;animation:fadeIn .14s ease;display:none;
+    }
+    .ctx-opt{
+      display:flex;align-items:center;gap:.6rem;padding:.6rem .85rem;border:none;background:none;
+      color:var(--text);font-family:var(--font-u);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+      cursor:pointer;width:100%;text-align:left;transition:background .1s;
+    }
+    .ctx-opt:hover{background:var(--surf3);}
+    .ctx-dot{width:7px;height:7px;border-radius:50%;}
+    .ctx-sep{height:1px;background:var(--border);margin:.25rem 0;}
+
+    /* DRAWER */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;display:none;}
+    .overlay.on{display:block;}
+    .drawer{
+      position:fixed;top:0;right:0;height:100vh;width:380px;
+      background:var(--surf);border-left:1px solid var(--border);
+      z-index:201;transform:translateX(100%);
+      transition:transform .3s var(--ease);overflow-y:auto;display:flex;flex-direction:column;
+    }
+    .drawer.on{transform:translateX(0);}
+    .dh{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surf);z-index:2;}
+    .dh h3{font-family:var(--font-d);font-size:1.4rem;font-weight:600;}
+    .x-btn{width:30px;height:30px;border:1px solid var(--border);background:none;color:var(--muted);cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+    .x-btn:hover{color:var(--text);border-color:var(--border2);}
+    .db{padding:1.5rem;flex:1;}
+    .d-av{width:56px;height:56px;border:1px solid var(--border2);background:var(--goldT);color:var(--gold2);font-family:var(--font-d);font-size:1.6rem;font-weight:600;font-style:italic;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;}
+    .d-name{font-family:var(--font-d);font-size:1.6rem;font-weight:600;margin-bottom:.15rem;}
+    .d-phone{font-family:monospace;font-size:.82rem;color:var(--muted);margin-bottom:1.5rem;}
+
+    /* Revenue in drawer */
+    .d-revenue{
+      padding:1rem 1.2rem;margin-bottom:1.2rem;
+      background:linear-gradient(135deg,rgba(74,158,107,.08),rgba(74,158,107,.03));
+      border:1px solid rgba(74,158,107,.2);
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .d-rev-label{font-size:.58rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--green);margin-bottom:.2rem;}
+    .d-rev-amount{font-family:var(--font-d);font-size:1.6rem;font-weight:700;color:var(--green);}
+
+    .info-block{background:var(--surf2);border:1px solid var(--border);margin-bottom:1.3rem;overflow:hidden;}
+    .ir{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid var(--border);font-size:.82rem;}
+    .ir:last-child{border-bottom:none;}
+    .ik{font-size:.58rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+    .iv{font-weight:600;text-align:right;font-size:.82rem;}
+    .iv.gold{color:var(--gold2);font-family:var(--font-d);font-size:1rem;}
+    .iv.green{color:var(--green);font-family:var(--font-d);font-size:1.1rem;}
+    .iv.mono{font-family:monospace;font-size:.75rem;}
+
+    .ds-title{font-size:.58rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;}
+    .ds-btns{display:flex;flex-direction:column;gap:.4rem;}
+    .dsb{
+      width:100%;padding:.7rem 1rem;font-family:var(--font-u);font-size:.62rem;
+      font-weight:700;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;
+      display:flex;align-items:center;gap:.5rem;border:1px solid;transition:filter .15s;
+    }
+    .dsb:hover{filter:brightness(1.15);}
+    .dsb.kutilmoqda{background:var(--orangeT);color:var(--orange);border-color:rgba(200,131,42,.25);}
+    .dsb.qabul{background:var(--greenT);color:var(--green);border-color:rgba(74,158,107,.25);}
+    .dsb.bekor{background:var(--redT);color:var(--red);border-color:rgba(184,64,64,.2);}
+    .dsb.selected{box-shadow:0 0 0 1.5px currentColor;}
+
+    /* EMPTY */
+    .empty{text-align:center;padding:5rem 2rem;color:var(--muted2);}
+    .empty-ico{font-size:2.5rem;margin-bottom:.75rem;opacity:.2;}
+    .empty p{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;}
+
+    /* TOAST */
+    .toast{
+      position:fixed;bottom:1.5rem;right:1.5rem;
+      background:var(--surf2);border:1px solid var(--border2);color:var(--text);
+      padding:.65rem 1.2rem;font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+      z-index:9999;transition:all .28s var(--ease);box-shadow:0 10px 30px rgba(0,0,0,.5);
+      transform:translateY(3rem);opacity:0;pointer-events:none;
+    }
+    .toast.show{transform:translateY(0);opacity:1;}
+
+    @media(max-width:860px){
+      .sidebar{display:none;} .main{margin-left:0;}
+      .stats-grid{grid-template-columns:repeat(2,1fr);}
+      .col-b,.col-s{display:none;}
+      .drawer{width:min(380px,100vw);}
+      .rev-right{display:none;}
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-logo">CUTS</div>
+    <div class="login-tagline">Admin Panel · Kirish</div>
+    <div class="login-box">
+      <div class="login-title">Xush kelibsiz</div>
+      <div class="login-sub">Davom etish uchun tizimga kiring</div>
+      <div class="lg">
+        <label>Foydalanuvchi nomi</label>
+        <input type="text" id="loginUser" placeholder="username" autocomplete="username">
+      </div>
+      <div class="lg">
+        <label>Parol</label>
+        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="login-btn" onclick="doLogin()">Kirish →</button>
+      <div class="login-error" id="loginErr">Noto'g'ri login yoki parol</div>
+    </div>
+  </div>
+</div>
+
+<div id="appScreen">
+
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">CUTS</div>
+      <div class="sb-tag">Admin Panel</div>
+      <div class="sb-user">
+        <div class="sb-user-av" id="sbAv">A</div>
+        <div>
+          <div class="sb-user-name" id="sbName">—</div>
+          <div class="sb-user-role" id="sbRole">—</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <button class="sb-item active">
+        <span>📋</span> Buyurtmalar
+        <span class="sb-badge" id="pendingBadge" style="display:none">0</span>
+      </button>
+      <a href="index.html" class="sb-item">
+        <span>✂️</span> Bron sahifasi
+      </a>
+    </nav>
+    <div class="sb-foot">
+      <div class="live-row">
+        <div class="live-dot"></div>
+        <span class="live-txt">Jonli</span>
+      </div>
+      <div class="sync-txt" id="syncTime">Sinxronlanmoqda...</div>
+      <button class="logout-btn" onclick="doLogout()">⎋ Chiqish</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="topbarTitle">Buyurtmalar</h1>
+        <p id="topbarSub">Barcha bronlarni boshqaring</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-danger" id="clearBtn" style="display:none">🗑 Tozalash</button>
+        <a href="index.html" class="btn btn-ghost">← Bron sahifasi</a>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="revenue-banner">
+        <div class="rev-left">
+          <div class="rev-label" id="revBannerLabel">Jami tushum</div>
+          <div class="rev-amount" id="revTotal">0 so'm</div>
+          <div class="rev-sub" id="revBannerSub">Qabul qilingan bronlardan</div>
+        </div>
+        <div class="rev-right">
+          <div class="rev-item">
+            <div class="rev-item-val" id="revAvg">0</div>
+            <div class="rev-item-key" id="revAvgLabel">O'rtacha cheque</div>
+          </div>
+          <div class="rev-sep"></div>
+          <div class="rev-item">
+            <div class="rev-item-val" id="revConfCount">0</div>
+            <div class="rev-item-key" id="revConfLabel">To'langan bron</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card gold"><div class="stat-lbl" id="statTotalLabel">Jami bronlar</div><div class="stat-num gold" id="sTotal">0</div><div class="stat-sub">Barcha vaqt</div></div>
+        <div class="stat-card orange"><div class="stat-lbl" id="statPendLabel">Kutilmoqda</div><div class="stat-num orange" id="sPend">0</div><div class="stat-sub">Tasdiqlash kerak</div></div>
+        <div class="stat-card green"><div class="stat-lbl" id="statConfLabel">Qabul qilindi</div><div class="stat-num green" id="sConf">0</div><div class="stat-sub">Tasdiqlangan</div></div>
+        <div class="stat-card red"><div class="stat-lbl" id="statCancLabel">Bekor qilindi</div><div class="stat-num red" id="sCanc">0</div><div class="stat-sub">Rad etilgan</div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-ico">⌕</span>
+          <input type="text" class="search-input" id="search" placeholder="Ism, telefon yoki sartarosh...">
+        </div>
+        <div class="filter-row">
+          <button class="filter-btn active" data-f="all">Barchasi</button>
+          <button class="filter-btn orange" data-f="kutilmoqda">⏳ Kutilmoqda</button>
+          <button class="filter-btn green" data-f="qabul">✓ Qabul</button>
+          <button class="filter-btn red-f" data-f="bekor">✗ Bekor</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Mijoz</th>
+              <th id="colBarberHead">Sartarosh</th>
+              <th class="col-s">Xizmat</th>
+              <th>Narx</th>
+              <th>Bron vaqti</th>
+              <th class="col-b">Qachon bron qilindi</th>
+              <th>Holat</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="emptyState" style="display:none">
+          <div class="empty-ico">✦</div>
+          <p>Hali bronlar mavjud emas</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ctx" id="ctx">
+  <button class="ctx-opt" data-s="kutilmoqda"><span class="ctx-dot" style="background:var(--orange)"></span>Kutilmoqda</button>
+  <button class="ctx-opt" data-s="qabul"><span class="ctx-dot" style="background:var(--green)"></span>Qabul qilindi</button>
+  <div class="ctx-sep"></div>
+  <button class="ctx-opt" data-s="bekor"><span class="ctx-dot" style="background:var(--red)"></span>Bekor qilindi</button>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><h3>Bron tafsiloti</h3><button class="x-btn" id="xBtn">✕</button></div>
+  <div class="db" id="drawerBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const USERS = [
+    { username:'admin',    password:'cuts2025admin', name:'Bosh Admin',  role:'admin',   isAdmin:true  },
+    { username:'jahongir', password:'barber001',     name:'Jahongir',    role:'barber',  isAdmin:false },
+    { username:'bobur',    password:'barber002',     name:'Bobur',       role:'barber',  isAdmin:false },
+    { username:'sherzod',  password:'barber003',     name:'Sherzod',     role:'barber',  isAdmin:false },
+    { username:'akbar',    password:'barber004',     name:'Akbar',       role:'barber',  isAdmin:false },
+    { username:'ulugbek',  password:'barber005',     name:'Ulugbek',     role:'barber',  isAdmin:false },
+    { username:'mansur',   password:'barber006',     name:'Mansur',      role:'barber',  isAdmin:false },
+];
+
+const PRICES = { 'Soch olish':40000, 'Soqol olish':25000, 'Soch + soqol':60000 };
+
+let orders = [];
+let filterSt = 'all';
+  let query = '';
+  let ctxId = null;
+let drawerId = null;
+let currentUser = null;
+
+const stLabels = { kutilmoqda:'⏳ Kutilmoqda', qabul:'✓ Qabul qilindi', bekor:'✗ Bekor qilindi' };
+
+function doLogin() {
+    const u = document.getElementById('loginUser').value.trim().toLowerCase();
+    const p = document.getElementById('loginPass').value;
+    const user = USERS.find(x => x.username === u && x.password === p);
+    if (!user) {
+      const box = document.getElementById('loginErr');
+      box.classList.add('show');
+      document.getElementById('loginUser').style.animation = 'none';
+      document.getElementById('loginPass').style.animation = 'none';
+      requestAnimationFrame(() => {
+        document.getElementById('loginPass').style.animation = 'shake .4s ease';
+      });
+      return;
+    }
+    currentUser = user;
+    sessionStorage.setItem('cutsUser', JSON.stringify(user));
+    showApp();
+  }
+
+['loginUser','loginPass'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+  });
+
+function doLogout() {
+    sessionStorage.removeItem('cutsUser');
+    currentUser = null;
+    document.getElementById('appScreen').classList.remove('show');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginErr').classList.remove('show');
+  }
+
+function showApp() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.add('show');
+
+    document.getElementById('sbAv').textContent = currentUser.name[0];
+    document.getElementById('sbName').textContent = currentUser.name;
+    document.getElementById('sbRole').textContent = currentUser.isAdmin ? 'Bosh Admin' : 'Sartarosh';
+
+    if (currentUser.isAdmin) {
+      document.getElementById('clearBtn').style.display = 'flex';
+      document.getElementById('topbarTitle').textContent = 'Barcha buyurtmalar';
+      document.getElementById('topbarSub').textContent   = 'Barcha sartaroshlar buyurtmalari';
+    } else {
+      document.getElementById('topbarTitle').textContent = currentUser.name + 'ning buyurtmalari';
+      document.getElementById('topbarSub').textContent   = 'Faqat sizga biriktirilgan bronlar';
+      // Hide barber column for barber view (redundant)
+      document.getElementById('colBarberHead').style.display = 'none';
+    }
+
+    load();
+  }
+
+  // Check session on load
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = sessionStorage.getItem('cutsUser');
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      showApp();
+    }
+  });
+
+function load() {
+    orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    // Ensure all orders have price
+    orders.forEach(o => {
+      if (!o.price && o.service) o.price = PRICES[o.service] || 0;
+    });
+    renderAll();
+    const now = new Date();
+    document.getElementById('syncTime').textContent =
+      now.toLocaleTimeString('uz-UZ', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+function save() { localStorage.setItem('orders', JSON.stringify(orders)); }
+
+function renderAll() { updateStats(); renderRevenue(); renderTable(); }
+
+function myOrders() {
+    if (currentUser.isAdmin) return orders;
+    return orders.filter(o => (o.barber||'').toLowerCase() === currentUser.name.toLowerCase());
+}
+
+function updateStats() {
+    const src = myOrders();
+    const pend = src.filter(o => !o.status || o.status==='kutilmoqda').length;
+    document.getElementById('sTotal').textContent = src.length;
+    document.getElementById('sPend').textContent = pend;
+    document.getElementById('sConf').textContent = src.filter(o=>o.status==='qabul').length;
+    document.getElementById('sCanc').textContent = src.filter(o=>o.status==='bekor').length;
+    const b = document.getElementById('pendingBadge');
+    b.textContent = pend; b.style.display = pend>0 ? 'flex' : 'none';
+
+    // Stat card labels differ by role
+    if (!currentUser.isAdmin) {
+      document.getElementById('statTotalLabel').textContent = 'Mening bronlarim';
+      document.getElementById('statPendLabel').textContent  = 'Kutilmoqda';
+      document.getElementById('statConfLabel').textContent  = 'Bajarildi';
+      document.getElementById('statCancLabel').textContent  = 'Bekor';
+    }
+  }
+
+function renderRevenue() {
+    const src = myOrders();
+    const confirmed = src.filter(o => o.status === 'qabul');
+    const total = confirmed.reduce((s,o) => s + (o.price||0), 0);
+    const avg = confirmed.length ? Math.round(total / confirmed.length) : 0;
+
+    if (currentUser.isAdmin) {
+      // Admin: show full revenue
+      document.getElementById('revBannerLabel').textContent = 'Jami tushum';
+      document.getElementById('revBannerSub').textContent   = 'Qabul qilingan bronlardan';
+      document.getElementById('revTotal').textContent       = total.toLocaleString('uz-UZ') + ' so\'m';
+      document.getElementById('revAvg').textContent         = avg.toLocaleString('uz-UZ') + ' so\'m';
+      document.getElementById('revAvgLabel').textContent    = 'O\'rtacha cheque';
+      document.getElementById('revConfCount').textContent   = confirmed.length;
+      document.getElementById('revConfLabel').textContent   = 'To\'langan bron';
+    } else {
+      // Barber: show personal stats
+      const allDone  = src.filter(o => o.status==='qabul').length;
+      const allTotal = src.length;
+      document.getElementById('revBannerLabel').textContent = 'Mening daromadim';
+      document.getElementById('revBannerSub').textContent   = 'Bajarilgan xizmatlarimdan';
+      document.getElementById('revTotal').textContent       = total.toLocaleString('uz-UZ') + ' so\'m';
+      document.getElementById('revAvg').textContent         = allDone + ' ta';
+      document.getElementById('revAvgLabel').textContent    = 'Bajarilgan';
+      document.getElementById('revConfCount').textContent   = allTotal;
+      document.getElementById('revConfLabel').textContent   = 'Jami mijoz';
+    }
+  }
+
+function getFiltered() {
+    let list = myOrders();
+    return list
+      .filter(o => {
+        const st = o.status||'kutilmoqda';
+        const m1 = filterSt==='all' || st===filterSt;
+        const q = query.toLowerCase();
+        const m2 = !q || (o.name||'').toLowerCase().includes(q) || (o.phone||'').includes(q) || (o.barber||'').toLowerCase().includes(q);
+        return m1 && m2;
+      })
+      .sort((a,b) => (b.id||0)-(a.id||0));
+  }
+
+function fmtDate(d) {
+    if(!d) return '—';
+    return new Date(d).toLocaleDateString('uz-UZ',{day:'numeric',month:'long',year:'numeric'});
+}
+function fmtBooked(id) {
+    if(!id) return '—';
+    const d = new Date(id);
+    return d.toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit',year:'2-digit'})
+      +'<br><span class="booked-t">'+d.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'</span>';
+}
+function fmtFull(id) {
+    if(!id) return '—';
+    const d = new Date(id);
+    return d.toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('uz-UZ');
+}
+function ini(s) { return (s||'?')[0].toUpperCase(); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtMoney(n) { return (n||0).toLocaleString('uz-UZ')+' so\'m'; }
+
+function renderTable() {
+    const tb = document.getElementById('tbody');
+    const em = document.getElementById('emptyState');
+    const list = getFiltered();
+    if(!list.length){ tb.innerHTML=''; em.style.display='block'; return; }
+    em.style.display='none';
+    tb.innerHTML = list.map((o,i) => {
+      const st = o.status||'kutilmoqda';
+      const price = o.price || PRICES[o.service] || 0;
+      return `<tr onclick="openDrawer(${o.id})">
+        <td style="font-family:monospace;font-size:.68rem;color:var(--muted2)">${String(i+1).padStart(2,'0')}</td>
+        <td>
+          <div class="client-row">
+            <div class="av">${ini(o.name)}</div>
+            <div><div class="cn">${esc(o.name)}</div><div class="cp">${esc(o.phone||'—')}</div></div>
+          </div>
+        </td>
+        <td><span class="barber-chip" style="${!currentUser.isAdmin?'display:none':''}">✂ ${esc(o.barber||'—')}</span></td>
+        <td class="col-s"><span class="svc-chip">${esc(o.service||'—')}</span></td>
+        <td><span class="price-chip">${fmtMoney(price)}</span></td>
+        <td>
+          <div class="appt-date">${fmtDate(o.date)}</div>
+          <div class="appt-time">${esc(o.time||'—')}</div>
+        </td>
+        <td class="col-b"><div class="booked-cell">${fmtBooked(o.id)}</div></td>
+        <td onclick="event.stopPropagation()">
+          <button class="st-pill ${st}" onclick="openCtx(event,${o.id})">
+            <span class="sdot"></span>${stLabels[st]} ▾
+          </button>
+        </td>
+        <td onclick="event.stopPropagation()">
+          ${currentUser.isAdmin ? `<button class="del-btn" onclick="del(${o.id})">✕</button>` : '<span style="font-size:.6rem;color:var(--muted2)">—</span>'}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+const ctx = document.getElementById('ctx');
+function openCtx(e,id) {
+    e.stopPropagation(); ctxId=id;
+    ctx.style.display='block';
+    let t=e.clientY+8, l=e.clientX;
+    if(l+195>innerWidth) l=innerWidth-200;
+    if(t+145>innerHeight) t=e.clientY-150;
+    ctx.style.top=t+'px'; ctx.style.left=l+'px';
+  }
+document.querySelectorAll('.ctx-opt').forEach(btn=>{
+    btn.onclick=e=>{ e.stopPropagation(); if(ctxId!==null){setSt(ctxId,btn.dataset.s);ctxId=null;} ctx.style.display='none'; };
+  });
+document.addEventListener('click',()=>ctx.style.display='none');
+
+function setSt(id,st) {
+    const i=orders.findIndex(o=>o.id===id);
+    if(i!==-1){
+      orders[i].status=st;
+      save(); renderAll();
+      if(drawerId===id) openDrawer(id);
+      toast('Holat yangilandi');
+    }
+  }
+
+function openDrawer(id) {
+    const o=orders.find(o=>o.id===id); if(!o) return;
+    drawerId=id;
+    const st=o.status||'kutilmoqda';
+    const price=o.price||PRICES[o.service]||0;
+    document.getElementById('drawerBody').innerHTML=`
+      <div class="d-av">${ini(o.name)}</div>
+      <div class="d-name">${esc(o.name)}</div>
+      <div class="d-phone">📞 ${esc(o.phone||'—')}</div>
+
+      <div class="d-revenue">
+        <div>
+          <div class="d-rev-label">Xizmat narxi</div>
+          <div class="d-rev-amount">${fmtMoney(price)}</div>
+        </div>
+        <span style="font-size:2rem">${st==='qabul'?'💰':st==='bekor'?'❌':'⏳'}</span>
+      </div>
+
+      <div class="info-block">
+        <div class="ir"><span class="ik">Sartarosh</span><span class="iv gold">✂ ${esc(o.barber||'—')}</span></div>
+        <div class="ir"><span class="ik">Xizmat</span><span class="iv">${esc(o.service||'—')}</span></div>
+        <div class="ir"><span class="ik">Narx</span><span class="iv green">${fmtMoney(price)}</span></div>
+        <div class="ir"><span class="ik">Bron sanasi</span><span class="iv">${fmtDate(o.date)}</span></div>
+        <div class="ir"><span class="ik">Vaqt</span><span class="iv gold">${esc(o.time||'—')}</span></div>
+        <div class="ir"><span class="ik">Bron qilingan</span><span class="iv mono">${fmtFull(o.id)}</span></div>
+        <div class="ir">
+          <span class="ik">Holat</span>
+          <span class="st-pill ${st}" style="pointer-events:none;font-size:.58rem"><span class="sdot"></span>${stLabels[st]}</span>
+        </div>
+      </div>
+
+      <div class="ds-title">Holatni o'zgartirish</div>
+      <div class="ds-btns">
+        <button class="dsb kutilmoqda ${st==='kutilmoqda'?'selected':''}" onclick="setSt(${id},'kutilmoqda')">⏳ Kutilmoqda</button>
+        <button class="dsb qabul ${st==='qabul'?'selected':''}" onclick="setSt(${id},'qabul')">✓ Qabul qilindi — <strong>${fmtMoney(price)}</strong></button>
+        <button class="dsb bekor ${st==='bekor'?'selected':''}" onclick="setSt(${id},'bekor')">✗ Bekor qilindi</button>
+      </div>
+      ${currentUser.isAdmin?`<div style="margin-top:1rem"><button class="btn btn-danger" style="width:100%;justify-content:center" onclick="del(${id});closeDrawer()">🗑 Bronni o'chirish</button></div>`:''}
+    `;
+    document.getElementById('overlay').classList.add('on');
+    document.getElementById('drawer').classList.add('on');
+  }
+
+function closeDrawer() {
+    document.getElementById('overlay').classList.remove('on');
+    document.getElementById('drawer').classList.remove('on');
+    drawerId=null;
+}
+document.getElementById('xBtn').onclick=closeDrawer;
+document.getElementById('overlay').onclick=closeDrawer;
+
+function del(id) {
+    if(!currentUser.isAdmin){toast("Ruxsat yo'q");return;}
+    orders=orders.filter(o=>o.id!==id);
+    save(); renderAll(); toast("Bron o'chirildi");
+  }
+
+document.getElementById('clearBtn').onclick=()=>{
+    if(!currentUser.isAdmin){toast("Ruxsat yo'q");return;}
+    if(confirm("Barcha bronlarni o'chirishni tasdiqlaysizmi?")){
+      orders=[]; save(); renderAll(); toast("Tozalandi");
+    }
+  };
+document.querySelectorAll('.filter-btn').forEach(b=>{
+    b.onclick=()=>{
+      document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); filterSt=b.dataset.f; renderTable();
+    };
+  });
+
+document.getElementById('search').oninput=e=>{ query=e.target.value.trim(); renderTable(); };
+
+function toast(msg) {
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2300);
+  }
+
+setInterval(()=>{ if(currentUser) load(); }, 10000);
+</script>
+</body>
+</html>

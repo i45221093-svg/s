@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CUTS — Premium Sartorosh</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,600&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:#0a0806; --paper:#f7f3ec; --cream:#ede8de;
+      --gold:#b8924a; --gold2:#d4af6e; --goldT:rgba(184,146,74,0.15); --goldT2:rgba(184,146,74,0.06);
+      --smoke:#6b6258; --hairline:rgba(184,146,74,0.25);
+      --font-d:'Cormorant Garamond',Georgia,serif; --font-u:'Josefin Sans',sans-serif;
+      --ease:cubic-bezier(0.4,0,0.2,1);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:var(--font-u);background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+    a{text-decoration:none;color:inherit;}
+    body::before{
+      content:'';position:fixed;inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events:none;z-index:9999;opacity:0.35;
+    }
+    @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+    @keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(184,146,74,0.4)}70%{box-shadow:0 0 0 12px rgba(184,146,74,0)}100%{box-shadow:0 0 0 0 rgba(184,146,74,0)}ticker{to{transform:translateX(-50%)}}}
+    @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .a1{animation:fadeUp .8s var(--ease) .1s both}
+    .a2{animation:fadeUp .8s var(--ease) .25s both}
+    .a3{animation:fadeUp .8s var(--ease) .4s both}
+    .a4{animation:fadeUp .8s var(--ease) .55s both}
+    .a5{animation:fadeUp .8s var(--ease) .7s both}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;height:72px;transition:background .4s,border-color .4s;}
+    nav.scrolled{background:rgba(10,8,6,.95);border-bottom:1px solid var(--hairline);backdrop-filter:blur(12px);}
+    .nav-logo{font-family:var(--font-d);font-size:2rem;font-weight:700;color:var(--gold2);letter-spacing:.2em;animation:fadeIn 1s ease .2s both;}
+    .nav-links{display:flex;align-items:center;gap:2rem;animation:fadeIn 1s ease .4s both;}
+    .nav-links a{font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.5);transition:color .25s;}
+    .nav-links a:hover{color:var(--gold2);}
+
+    /* HERO */
+    .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--ink);overflow:hidden;padding:6rem 2rem 4rem;}
+    .hero::before{content:'';position:absolute;top:-10%;left:55%;width:1px;height:120%;background:linear-gradient(to bottom,transparent,var(--gold),transparent);transform:rotate(15deg);opacity:.3;}
+    .hero-ghost{position:absolute;font-family:var(--font-d);font-size:clamp(8rem,20vw,22rem);font-weight:700;font-style:italic;color:#fff;opacity:.02;letter-spacing:-.05em;user-select:none;pointer-events:none;white-space:nowrap;top:50%;transform:translateY(-50%);}
+    .hero-dots{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(184,146,74,.12) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;}
+    .corner{position:absolute;width:60px;height:60px;}
+    .corner-tl{top:88px;left:40px;border-top:1px solid var(--gold);border-left:1px solid var(--gold);opacity:.5;}
+    .corner-br{bottom:40px;right:40px;border-bottom:1px solid var(--gold);border-right:1px solid var(--gold);opacity:.5;}
+    .hero-eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:1rem;margin-bottom:1.8rem;position:relative;z-index:1;}
+    .hero-eyebrow::before,.hero-eyebrow::after{content:'';flex:1;max-width:60px;height:1px;background:var(--gold);opacity:.6;}
+    .hero-title{font-family:var(--font-d);font-size:clamp(3.5rem,9vw,8rem);font-weight:300;line-height:.95;color:#fff;text-align:center;letter-spacing:-.02em;position:relative;z-index:1;margin-bottom:.3rem;}
+    .hero-title em{display:block;font-style:italic;color:var(--gold2);font-weight:600;}
+    .hero-subtitle{font-size:.72rem;font-weight:400;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.35);text-align:center;margin:2rem 0 3rem;position:relative;z-index:1;}
+    .hero-cta{display:inline-flex;align-items:center;gap:.8rem;padding:1rem 2.5rem;background:transparent;border:1px solid var(--gold);color:var(--gold2);font-family:var(--font-u);font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .3s,color .3s;position:relative;z-index:1;text-decoration:none;}
+    .hero-cta:hover{background:var(--gold);color:var(--ink);}
+    .hero-cta svg{transition:transform .3s;}
+    .hero-cta:hover svg{transform:translateX(4px);}
+    .scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.2);z-index:1;}
+    .scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,rgba(184,146,74,.6),transparent);animation:float 2s ease-in-out infinite;}
+    .hero-stats{display:flex;gap:3rem;position:relative;z-index:1;margin-top:4rem;}
+    .hero-stat{text-align:center;}
+    .hero-stat-num{font-family:var(--font-d);font-size:2.4rem;font-weight:600;color:var(--gold2);line-height:1;}
+    .hero-stat-label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-top:.3rem;}
+    .hero-stat-sep{width:1px;background:rgba(255,255,255,.08);}
+
+    /* TICKER */
+    .ticker-wrap{background:var(--gold);overflow:hidden;padding:.9rem 0;white-space:nowrap;}
+    .ticker-track{display:inline-flex;gap:0;animation:ticker 20s linear infinite;}
+    .ticker-item{display:inline-flex;align-items:center;gap:1.5rem;padding:0 2rem;font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);}
+    .ticker-dot{width:4px;height:4px;border-radius:50%;background:var(--ink);opacity:.4;}
+
+    /* SECTIONS */
+    section{padding:6rem 2rem;}
+    .container{max-width:1080px;margin:0 auto;}
+    .section-label{font-size:.62rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:.75rem;margin-bottom:1.2rem;}
+    .section-label::after{content:'';flex:0 0 40px;height:1px;background:var(--gold);opacity:.5;}
+    .section-heading{font-family:var(--font-d);font-size:clamp(2.2rem,5vw,4rem);font-weight:300;line-height:1.1;letter-spacing:-.02em;}
+    .section-heading em{font-style:italic;color:var(--gold);}
+
+    /* SERVICES */
+    .services-section{background:var(--ink);}
+    .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:4rem;border:1px solid rgba(255,255,255,.06);}
+    .svc-card{padding:2.5rem 2rem;border-right:1px solid rgba(255,255,255,.06);transition:background .3s;}
+    .svc-card:last-child{border-right:none;}
+    .svc-card:hover{background:rgba(184,146,74,.05);}
+    .svc-num{font-family:var(--font-d);font-size:.9rem;font-weight:300;color:var(--gold);opacity:.5;margin-bottom:1.5rem;}
+    .svc-icon{font-size:2rem;margin-bottom:1rem;}
+    .svc-name{font-family:var(--font-d);font-size:1.6rem;font-weight:600;color:#fff;margin-bottom:.5rem;}
+    .svc-desc{font-size:.75rem;color:rgba(255,255,255,.35);line-height:1.7;margin-bottom:1.5rem;letter-spacing:.05em;}
+    .svc-price{font-family:var(--font-d);font-size:1.4rem;font-weight:600;color:var(--gold2);}
+    .svc-price span{font-size:.7rem;color:rgba(255,255,255,.25);font-family:var(--font-u);font-weight:400;letter-spacing:.1em;vertical-align:middle;margin-left:.3rem;}
+
+    /* BARBERS */
+    .barbers-section{background:var(--paper);}
+    .barbers-intro{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3.5rem;flex-wrap:wrap;gap:1rem;}
+    .barbers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+    .barber-card{position:relative;cursor:pointer;border:2px solid var(--cream);padding:2rem;background:#fff;transition:border-color .3s,box-shadow .3s,transform .3s;overflow:hidden;}
+    .barber-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease);}
+    .barber-card:hover::before,.barber-card.selected::before{transform:scaleX(1);}
+    .barber-card:hover{border-color:rgba(184,146,74,.4);box-shadow:0 20px 60px rgba(184,146,74,.1);transform:translateY(-4px);}
+    .barber-card.selected{border-color:var(--gold);background:linear-gradient(135deg,rgba(184,146,74,.04),#fff);box-shadow:0 0 0 1px var(--gold),0 20px 60px rgba(184,146,74,.12);}
+    .sel-badge{position:absolute;top:1rem;right:1rem;width:26px;height:26px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--ink);font-weight:800;opacity:0;transform:scale(.5);transition:opacity .25s,transform .25s;}
+    .barber-card.selected .sel-badge{opacity:1;transform:scale(1);animation:pulseRing 1.5s ease;}
+    .barber-av-wrap{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem;}
+    .barber-av{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:1.5rem;font-weight:600;font-style:italic;color:#fff;flex-shrink:0;}
+    .barber-name{font-family:var(--font-d);font-size:1.3rem;font-weight:600;margin-bottom:.1rem;}
+    .barber-title{font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--smoke);}
+    .barber-meta{display:flex;gap:1.5rem;margin-bottom:1.2rem;}
+    .bm-val{font-family:var(--font-d);font-size:1.1rem;font-weight:600;color:var(--gold);}
+    .bm-key{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--smoke);}
+    .barber-stars{color:var(--gold);font-size:.8rem;letter-spacing:.1em;margin-bottom:1rem;}
+    .barber-tags{display:flex;gap:.4rem;flex-wrap:wrap;}
+    .barber-tag{padding:.2rem .6rem;font-size:.6rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--cream);color:var(--smoke);}
+    .barber-card.selected .barber-tag{border-color:rgba(184,146,74,.3);color:var(--gold);}
+
+    /* BOOKING */
+    .booking-section{background:var(--ink);position:relative;overflow:hidden;}
+    .booking-section::before{content:'';position:absolute;top:0;right:0;width:40%;height:100%;background:linear-gradient(to left,rgba(184,146,74,.04),transparent);pointer-events:none;}
+    .booking-layout{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start;}
+    .booking-left{position:sticky;top:120px;}
+    .booking-left .section-heading{color:#fff;}
+    .sbc{margin-top:2rem;padding:1.5rem;border:1px solid var(--hairline);background:rgba(184,146,74,.05);display:none;}
+    .sbc.show{display:block;}
+    .sbc-label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem;}
+    .sbc-name{font-family:var(--font-d);font-size:1.4rem;font-weight:600;color:#fff;}
+    .sbc-sub{font-size:.7rem;color:rgba(255,255,255,.35);letter-spacing:.1em;margin-top:.2rem;}
+    .booking-note{margin-top:2.5rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.06);}
+    .booking-note p{font-size:.72rem;color:rgba(255,255,255,.25);line-height:1.8;letter-spacing:.05em;}
+
+    /* FORM */
+    .form-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);padding:2.5rem;}
+    .form-group{margin-bottom:1.4rem;}
+    .form-label{display:block;margin-bottom:.5rem;font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.35);}
+    .form-input{width:100%;padding:.9rem 1rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#fff;font-family:var(--font-u);font-size:.9rem;outline:none;border-radius:0;appearance:none;transition:border-color .25s,background .25s;}
+    .form-input:focus{border-color:var(--gold);background:rgba(184,146,74,.06);}
+    .form-input::placeholder{color:rgba(255,255,255,.2);}
+    .form-input option{background:#1a1712;color:#fff;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    .form-submit{width:100%;padding:1.1rem;background:var(--gold);color:var(--ink);border:none;font-family:var(--font-u);font-size:.72rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;cursor:pointer;transition:background .25s,transform .15s;margin-top:.5rem;position:relative;overflow:hidden;}
+    .form-submit:hover{background:var(--gold2);transform:translateY(-1px);}
+
+    /* LOADER & SUCCESS */
+    .loader{display:none;align-items:center;justify-content:center;gap:.75rem;padding:1.5rem;color:rgba(255,255,255,.4);font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;}
+    .spinner{width:20px;height:20px;border:1.5px solid rgba(184,146,74,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+    .success-box{display:none;text-align:center;padding:3rem 2rem;border:1px solid rgba(184,146,74,.3);background:rgba(184,146,74,.05);animation:fadeIn .5s ease;}
+    .success-icon{width:60px;height:60px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:1.4rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;}
+    .success-box h3{font-family:var(--font-d);font-size:1.8rem;font-weight:600;color:#fff;margin-bottom:.5rem;}
+    .success-box p{font-size:.78rem;color:rgba(255,255,255,.35);letter-spacing:.08em;line-height:1.8;}
+    .success-new{margin-top:1.5rem;padding:.65rem 1.5rem;border:1px solid var(--hairline);background:transparent;color:var(--gold2);font-family:var(--font-u);font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:background .25s;}
+    .success-new:hover{background:var(--goldT);}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:1rem;}
+    .modal-overlay.on{display:flex;}
+    .modal-box{background:#14120e;border:1px solid var(--hairline);padding:2.5rem;max-width:420px;width:100%;animation:fadeUp .25s ease;}
+    .modal-eyebrow{font-size:.62rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem;}
+    .modal-title{font-family:var(--font-d);font-size:1.8rem;font-weight:600;color:#fff;margin-bottom:1.5rem;}
+    .modal-rows{margin-bottom:1.8rem;}
+    .modal-row{display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.82rem;}
+    .modal-row:last-child{border-bottom:none;}
+    .modal-row-key{color:rgba(255,255,255,.35);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;}
+    .modal-row-val{color:#fff;font-weight:600;text-align:right;}
+    .modal-row-val.gold{color:var(--gold2);font-family:var(--font-d);font-size:1rem;}
+    .modal-btns{display:flex;gap:.75rem;}
+    .modal-confirm{flex:1;padding:.85rem;background:var(--gold);color:var(--ink);border:none;font-family:var(--font-u);font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background .2s;}
+    .modal-confirm:hover{background:var(--gold2);}
+    .modal-cancel{padding:.85rem 1.2rem;background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);font-family:var(--font-u);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+    .modal-cancel:hover{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.7);}
+
+    footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:2.5rem 3rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+    .footer-logo{font-family:var(--font-d);font-size:1.4rem;font-weight:700;color:var(--gold2);letter-spacing:.2em;}
+    .footer-text{font-size:.65rem;color:rgba(255,255,255,.2);letter-spacing:.12em;}
+
+    @media(max-width:900px){
+      nav{padding:0 1.5rem;}
+      .services-grid{grid-template-columns:1fr;}
+      .svc-card{border-right:none;border-bottom:1px solid rgba(255,255,255,.06);}
+      .barbers-grid{grid-template-columns:repeat(2,1fr);}
+      .booking-layout{grid-template-columns:1fr;gap:3rem;}
+      .booking-left{position:static;}
+      .hero-stats{gap:1.5rem;}
+    }
+    @media(max-width:560px){
+      .barbers-grid{grid-template-columns:1fr;}
+      nav{padding:0 1rem;}
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="nav">
+    <div class="nav-logo">CUTS</div>
+    <div class="nav-links">
+      <a href="#services">Xizmatlar</a>
+      <a href="#barbers">Jamoa</a>
+      <a href="#booking">Bron</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-dots"></div>
+    <div class="hero-ghost">CUTS</div>
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-br"></div>
+    <div class="hero-eyebrow a1">Toshkent · Premium Sartorosh</div>
+    <h1 class="hero-title a2">Klassik<em>Mahorat</em></h1>
+    <p class="hero-subtitle a3">Yuqori darajali sartoroshlik xizmati</p>
+    <a href="#booking" class="hero-cta a4">
+      Bron qilish
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="hero-stats a5">
+      <div class="hero-stat"><div class="hero-stat-num">6+</div><div class="hero-stat-label">Sartarosh</div></div>
+      <div class="hero-stat-sep"></div>
+      <div class="hero-stat"><div class="hero-stat-num">1200+</div><div class="hero-stat-label">Mijozlar</div></div>
+      <div class="hero-stat-sep"></div>
+      <div class="hero-stat"><div class="hero-stat-num">8</div><div class="hero-stat-label">Yil tajriba</div></div>
+    </div>
+    <div class="scroll-hint"><div class="scroll-line"></div>Scroll</div>
+  </section>
+
+  <div class="ticker-wrap"><div class="ticker-track" id="ticker"></div></div>
+
+  <section class="services-section" id="services">
+    <div class="container">
+      <div class="section-label">Bizning xizmatlar</div>
+      <h2 class="section-heading">Biz nima <em>taqdim etamiz</em></h2>
+      <div class="services-grid">
+        <div class="svc-card"><div class="svc-num">01</div><div class="svc-icon">✂️</div><div class="svc-name">Soch olish</div><div class="svc-desc">Klassik va zamonaviy uslublar. Soch tipingizga mos individual yondashuv.</div><div class="svc-price">40 000 <span>so'm</span></div></div>
+        <div class="svc-card"><div class="svc-num">02</div><div class="svc-icon">🪒</div><div class="svc-name">Soqol olish</div><div class="svc-desc">Issiq sochiq, klassik ustra bilan professional soqol shakllantirish.</div><div class="svc-price">25 000 <span>so'm</span></div></div>
+        <div class="svc-card"><div class="svc-num">03</div><div class="svc-icon">💎</div><div class="svc-name">Soch + Soqol</div><div class="svc-desc">To'liq kompleks xizmat. Vaqtingizni tejang, yaxshiroq natija oling.</div><div class="svc-price">60 000 <span>so'm</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="barbers-section" id="barbers">
+    <div class="container">
+      <div class="barbers-intro">
+        <div>
+          <div class="section-label">Bizning jamoa</div>
+          <h2 class="section-heading">O'zingizga <em>usta tanlang</em></h2>
+        </div>
+        <p style="font-size:.75rem;color:var(--smoke);max-width:220px;text-align:right;line-height:1.8;letter-spacing:.04em">Kartochkaga bosib sartaroshingizni tanlang</p>
+      </div>
+      <div class="barbers-grid" id="barbersGrid"></div>
+    </div>
+  </section>
+
+  <section class="booking-section" id="booking">
+    <div class="container">
+      <div class="booking-layout">
+        <div class="booking-left">
+          <div class="section-label" style="color:var(--gold)">Onlayn bron</div>
+          <h2 class="section-heading">Qulay vaqtni <em>belgilang</em></h2>
+          <div class="sbc" id="sbCard">
+            <div class="sbc-label">Tanlangan usta</div>
+            <div class="sbc-name" id="sbName">—</div>
+            <div class="sbc-sub" id="sbSub">—</div>
+          </div>
+          <div class="booking-note"><p>Bron qilgandan so'ng siz belgilagan vaqtda tayyorlanib kelishingiz mumkin. Agar o'zgartirish kerak bo'lsa, iltimos oldindan xabar bering.</p></div>
+        </div>
+        <div>
+          <div class="form-card" id="formWrap">
+            <form id="bookingForm">
+              <div class="form-group"><label class="form-label">Ismingiz</label><input class="form-input" id="name" type="text" placeholder="To'liq ismingiz" required></div>
+              <div class="form-group"><label class="form-label">Telefon raqam</label><input class="form-input" id="phone" type="tel" placeholder="+998 90 000 00 00" required></div>
+              <div class="form-group">
+                <label class="form-label">Xizmat turi</label>
+                <select class="form-input" id="service">
+                  <option value="Soch olish">✂️ Soch olish — 40 000 so'm</option>
+                  <option value="Soqol olish">🪒 Soqol olish — 25 000 so'm</option>
+                  <option value="Soch + soqol">💎 Soch + soqol — 60 000 so'm</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Sana</label><input class="form-input" id="date" type="date" required></div>
+                <div class="form-group"><label class="form-label">Vaqt</label><input class="form-input" id="time" type="time" required></div>
+              </div>
+              <button type="submit" class="form-submit">Bronni tasdiqlash →</button>
+            </form>
+            <div class="loader" id="loader"><div class="spinner"></div>Saqlanmoqda</div>
+          </div>
+          <div class="success-box" id="successBox">
+            <div class="success-icon">✓</div>
+            <h3>Bron qabul qilindi!</h3>
+            <p>Tanlangan vaqtda kutib qolamiz.<br>O'zgarishlar bo'lsa oldindan xabar bering.</p>
+            <button class="success-new" onclick="resetForm()">+ Yangi bron</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">CUTS</div>
+    <div class="footer-text">© 2025 CUTS Premium Sartorosh · Toshkent</div>
+  </footer>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <div class="modal-eyebrow">Tasdiqlash</div>
+      <div class="modal-title">Bron ma'lumotlari</div>
+      <div class="modal-rows" id="modalRows"></div>
+      <div class="modal-btns">
+        <button class="modal-confirm" id="confirmBtn">✓ Tasdiqlash</button>
+        <button class="modal-cancel" id="cancelBtn">Bekor</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* NAV */
+    window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+
+    /* TICKER */
+    const items=['✂️ Soch olish','🪒 Soqol olish','💎 Kompleks xizmat','⭐ Premium sifat','📍 Toshkent','🕐 Har kuni 9:00–20:00'];
+    const track=document.getElementById('ticker');
+    let h='';
+    for(let r=0;r<4;r++) items.forEach(t=>{ h+=`<span class="ticker-item"><span class="ticker-dot"></span>${t}</span>`; });
+    track.innerHTML=h;
+
+    /* BARBERS */
+    const BARBERS=[
+      {id:1,name:'Jahongir',title:'Senior Barber',exp:'8',rating:'★★★★★',color:'#4a3f6b',tags:['Klassik','Fade','Soqol']},
+      {id:2,name:'Bobur',title:'Style Specialist',exp:'5',rating:'★★★★★',color:'#8b6e3c',tags:['Modern','Tekstura']},
+      {id:3,name:'Sherzod',title:'Barber',exp:'3',rating:'★★★★☆',color:'#3d6b4a',tags:['Klassik','Soqol']},
+      {id:4,name:'Akbar',title:'Master Barber',exp:'6',rating:'★★★★★',color:'#7a2d2d',tags:['Skin Fade','Dizayn']},
+      {id:5,name:'Ulugbek',title:'Barber',exp:'4',rating:'★★★★☆',color:'#2d5a7a',tags:['Modern','Klassik']},
+      {id:6,name:'Mansur',title:'Senior Barber',exp:'7',rating:'★★★★★',color:'#5c3d2e',tags:['Soqol','Ustra']},
+    ];
+    let selectedBarber=null;
+    const grid=document.getElementById('barbersGrid');
+    BARBERS.forEach(b=>{
+      const card=document.createElement('div');
+      card.className='barber-card';
+      card.innerHTML=`
+        <div class="sel-badge">✓</div>
+        <div class="barber-av-wrap">
+          <div class="barber-av" style="background:${b.color}">${b.name[0]}</div>
+          <div><div class="barber-name">${b.name}</div><div class="barber-title">${b.title}</div></div>
+        </div>
+        <div class="barber-meta">
+          <div><div class="bm-val">${b.exp}</div><div class="bm-key">Yil</div></div>
+          <div><div class="bm-val">${b.rating.split('★').length-1}.0</div><div class="bm-key">Reyting</div></div>
+        </div>
+        <div class="barber-stars">${b.rating}</div>
+        <div class="barber-tags">${b.tags.map(t=>`<span class="barber-tag">${t}</span>`).join('')}</div>`;
+      card.onclick=()=>{
+        document.querySelectorAll('.barber-card').forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected'); selectedBarber=b;
+        document.getElementById('sbCard').classList.add('show');
+        document.getElementById('sbName').textContent=b.name;
+        document.getElementById('sbSub').textContent=b.title+' · '+b.exp+' yil tajriba';
+        setTimeout(()=>document.getElementById('booking').scrollIntoView({behavior:'smooth',block:'start'}),200);
+      };
+      grid.appendChild(card);
+    });
+
+    /* DATE */
+    document.getElementById('date').min=new Date().toISOString().split('T')[0];
+
+    /* PRICES */
+    const PRICES={'Soch olish':40000,'Soqol olish':25000,'Soch + soqol':60000};
+
+    /* FORM */
+    const form=document.getElementById('bookingForm');
+    const modal=document.getElementById('modal');
+    const loader=document.getElementById('loader');
+    let tempData=null;
+
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      if(!selectedBarber){alert('Iltimos, avval jamoa bo\'limidan sartarosh tanlang ⬆️');document.getElementById('barbers').scrollIntoView({behavior:'smooth'});return;}
+      const name=document.getElementById('name').value.trim();
+      const phone=document.getElementById('phone').value.trim();
+      const service=document.getElementById('service').value;
+      const date=document.getElementById('date').value;
+      const time=document.getElementById('time').value;
+      const price=PRICES[service]||0;
+      const dateStr=new Date(date).toLocaleDateString('uz-UZ',{day:'numeric',month:'long',year:'numeric'});
+      tempData={name,phone,service,date,time,barber:selectedBarber.name,price,id:Date.now(),status:'kutilmoqda'};
+      document.getElementById('modalRows').innerHTML=[
+        ['Ism',name],['Telefon',phone],['Sartarosh',selectedBarber.name],
+        ['Xizmat',service],['Sana',dateStr],['Vaqt',time],
+        ['Narx',price.toLocaleString('uz-UZ')+' so\'m'],
+      ].map(([k,v])=>`<div class="modal-row"><span class="modal-row-key">${k}</span><span class="modal-row-val ${k==='Sartarosh'||k==='Narx'?'gold':''}">${v}</span></div>`).join('');
+      modal.classList.add('on');
+    });
+
+    document.getElementById('confirmBtn').onclick=()=>{
+      let orders=JSON.parse(localStorage.getItem('orders')||'[]');
+      orders.push(tempData);
+      localStorage.setItem('orders',JSON.stringify(orders));
+      modal.classList.remove('on');
+      document.getElementById('formWrap').style.display='none';
+      loader.style.display='flex';
+      setTimeout(()=>{loader.style.display='none';document.getElementById('successBox').style.display='block';},1000);
+    };
+    document.getElementById('cancelBtn').onclick=()=>modal.classList.remove('on');
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('on');});
+
+    function resetForm(){
+      form.reset();
+      document.getElementById('formWrap').style.display='block';
+      document.getElementById('successBox').style.display='none';
+      document.querySelectorAll('.barber-card').forEach(c=>c.classList.remove('selected'));
+      document.getElementById('sbCard').classList.remove('show');
+      selectedBarber=null;
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+  </script>
+</body>
+</html>
